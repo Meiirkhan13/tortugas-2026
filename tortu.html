@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🐢 Tortugas жаңа жылдық кеші</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#073b3a;--shell:#0f6b57;--lime:#c8f25a;--snow:#f4fbf8;--berry:#ff5d73}
+*{box-sizing:border-box;margin:0}
+body{font-family:Montserrat,sans-serif;background:var(--night);color:var(--night);min-height:100vh;padding:16px;display:flex;justify-content:center;align-items:flex-start}
+main{background:var(--snow);width:100%;max-width:440px;border-radius:24px;padding:22px}
+h1,h2{font-family:Unbounded,sans-serif;line-height:1.3}
+h1{font-size:1.4rem}
+h2{font-size:1.15rem;margin-bottom:6px}
+p{line-height:1.5;margin:8px 0}
+.track{position:relative;height:34px;border-bottom:4px dashed var(--shell);margin-bottom:20px}
+#turtle{position:absolute;bottom:0;left:0;font-size:26px;transform:scaleX(-1);transition:left .6s}
+.flag{position:absolute;right:0;bottom:2px;font-size:22px}
+.bib{background:var(--lime);border-radius:14px;padding:18px;text-align:center;margin:16px 0;border:3px dashed var(--night)}
+.bib b{display:block;font:700 2.4rem Unbounded,sans-serif}
+button{font:700 1rem Montserrat,sans-serif;width:100%;padding:15px;border-radius:14px;border:2px solid var(--night);background:var(--night);color:#fff;cursor:pointer;margin-top:10px}
+button.alt{background:transparent;color:var(--night)}
+button:disabled{opacity:.6}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.opts label{cursor:pointer}
+.opts input{position:absolute;opacity:0}
+.opts span{display:block;padding:11px 14px;border:2px solid var(--shell);border-radius:999px;font-weight:700}
+.opts input:checked+span{background:var(--lime);border-color:var(--night)}
+.opts input:focus-visible+span{outline:3px solid var(--berry)}
+input[type=text]{width:100%;padding:13px;border:2px solid var(--shell);border-radius:12px;font:500 1rem Montserrat,sans-serif}
+#err{color:#b3173a;font-weight:700;min-height:1.5em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="track" aria-hidden="true"><span id="turtle">🐢</span><span class="flag">🏁</span></div>
+
+  <section data-step="0">
+    <h1>Tortugas жүгіру клубының жаңа жылдық 2026 кешіне шақыру! 🎄</h1>
+    <div class="bib">Старт<b>22.12</b>сағат 19:00</div>
+    <p>📍 Болатын орны WhatsApp чатта жазылады.</p>
+    <p>🎁 Әртүрлі бағалы сыйлықтар беріледі!</p>
+    <button onclick="answer(true)">Қуана-қуана келемін 🐢</button>
+    <button class="alt" onclick="answer(false)">Келе алмаймын 😢</button>
+  </section>
+
+  <section data-step="1" hidden>
+    <h2>Фиништен кейін не жейміз? 🍽️</h2>
+    <p>Бірнешеуін таңдауға болады.</p>
+    <div class="opts" data-name="food"></div>
+    <button onclick="next('food')">Әрі қарай</button>
+    <button class="alt" onclick="show(0)">Артқа</button>
+  </section>
+
+  <section data-step="2" hidden>
+    <h2>Гидратация пункті: не ішесің? 🥤</h2>
+    <p>Бірнешеуін таңдауға болады.</p>
+    <div class="opts" data-name="drink"></div>
+    <input type="text" id="own" maxlength="100" placeholder="Өз нұсқаң (мысалы, алкоголь түрі)" aria-label="Өз нұсқаң">
+    <button onclick="next('drink')">Әрі қарай</button>
+    <button class="alt" onclick="show(1)">Артқа</button>
+  </section>
+
+  <section data-step="3" hidden>
+    <h2>Квиз бен ойындарға қатысып, жүлде аламын! 🏆</h2>
+    <p>Неше ойынға қатысасың?</p>
+    <div class="opts" data-name="games"></div>
+    <button onclick="next('games')">Әрі қарай</button>
+    <button class="alt" onclick="show(2)">Артқа</button>
+  </section>
+
+  <section data-step="4" hidden>
+    <h2 id="nameTitle"></h2>
+    <input type="text" id="name" maxlength="60" placeholder="Аты-жөнің" aria-label="Аты-жөнің" autocomplete="name">
+    <button id="send" onclick="send()">Жауапты жіберу</button>
+    <button class="alt" onclick="show(going ? 3 : 0)">Артқа</button>
+  </section>
+
+  <section data-step="5" hidden>
+    <h2 id="doneTitle"></h2>
+    <p id="doneText"></p>
+  </section>
+
+  <p id="err" role="alert"></p>
+</main>
+
+<script>
+// Google Apps Script веб-қосымшасының сілтемесін осы жерге қойыңыз
+const SCRIPT_URL = 'PASTE_YOUR_SCRIPT_URL_HERE';
+
+const lists = {
+  food: ['Плов 🍚','Манты 🥟','KFC 🍗','Пицца 🍕','Тортқа орын қалдырамын 🍰'],
+  drink: ['Coca-Cola 🥤','Шырын 🧃','Шай 🫖','Алкоголь 🥂','Чемпионның изотонигі ⚡'],
+  games: ['1','2','3','9999 ♾️','Бәріне 🔥','Бір ойын аттап 🦘','Тасбақа қарқынымен: демалып отырып 🐢']
+};
+for (const box of document.querySelectorAll('.opts')) {
+  const n = box.dataset.name;
+  box.innerHTML = lists[n].map(v =>
+    `<label><input type="${n === 'games' ? 'radio' : 'checkbox'}" name="${n}" value="${v}"><span>${v}</span></label>`).join('');
+}
+
+let going = true;
+const $ = id => document.getElementById(id);
+const picked = n => [...document.querySelectorAll(`[name="${n}"]:checked`)].map(i => i.value).join(', ');
+
+function show(i) {
+  document.querySelectorAll('section').forEach(s => s.hidden = +s.dataset.step !== i);
+  $('turtle').style.left = `calc(${i / 5} * (100% - 58px))`;
+  $('err').textContent = '';
+  window.scrollTo(0, 0);
+}
+function answer(yes) {
+  going = yes;
+  $('nameTitle').textContent = yes ? 'Атыңды жаз ✍️' : 'Өкінішті 😢 Атыңды жазып кет';
+  show(yes ? 1 : 4);
+}
+function next(n) {
+  if (!picked(n) && !(n === 'drink' && $('own').value.trim())) {
+    $('err').textContent = 'Кемінде біреуін таңда 🐢';
+    return;
+  }
+  show({food: 2, drink: 3, games: 4}[n]);
+}
+async function send() {
+  const name = $('name').value.trim();
+  if (!name) { $('err').textContent = 'Атыңды жазуды ұмытпа'; return; }
+  const data = {
+    name,
+    going: going ? 'Келеді' : 'Келмейді',
+    food: going ? picked('food') : '',
+    drink: going ? [picked('drink'), $('own').value.trim()].filter(Boolean).join(', ') : '',
+    games: going ? picked('games') : ''
+  };
+  $('send').disabled = true;
+  $('send').textContent = 'Жіберіліп жатыр…';
+  $('err').textContent = '';
+  try {
+    const res = await fetch(SCRIPT_URL, {method: 'POST', body: new URLSearchParams(data)});
+    if (!(await res.json()).ok) throw new Error();
+    $('doneTitle').textContent = going ? 'Жауабың қабылданды! 🎉' : 'Жауабың қабылданды 💚';
+    $('doneText').textContent = going ? '22.12 сағат 19:00-де кездесеміз. Орнын WhatsApp чаттан қара 🐢' : 'Келесі стартта кездесейік 🐢';
+    show(5);
+  } catch (e) {
+    $('err').textContent = 'Жіберілмеді. Интернетті тексеріп, қайта бас.';
+    $('send').disabled = false;
+    $('send').textContent = 'Жауапты жіберу';
+  }
+}
+</script>
+</body>
+</html>
