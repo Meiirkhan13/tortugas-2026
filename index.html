@@ -145,11 +145,12 @@ async function send() {
   $('err').textContent = '';
   try {
     const res = await fetch(SCRIPT_URL, {method: 'POST', body: new URLSearchParams(data)});
-    if (!(await res.json()).ok) throw new Error();
+    const reply = await res.json();
+    if (!reply.ok) throw new Error();
     $('doneTitle').textContent = going ? 'Жауабың қабылданды! 🎉' : 'Жауабың қабылданды 💚';
     $('doneText').textContent = going ? '22.12 сағат 19:00-де кездесеміз. Орнын WhatsApp чаттан қара 🐢' : 'Келесі стартта кездесейік 🐢';
     if (going) {
-      $('num').textContent = String([...name].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 900, 7) + 100);
+      $('num').textContent = reply.num;
       $('who').textContent = name;
       $('ticket').hidden = false;
       for (let i = 0; i < 70; i++) setTimeout(() => drop(['🎉','🎊','🐢','✨','🎁'][i % 5], 2 + Math.random() * 2), i * 25);
